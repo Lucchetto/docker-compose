@@ -33,6 +33,7 @@ services:
     volumes:
     - weblate-data:/app/data
     - weblate-cache:/app/cache
+    - ./customize:/app/data/python/customize:ro
     environment:
       WEBLATE_ENABLE_HTTPS: 1
       WEBLATE_IP_PROXY_HEADER: HTTP_X_FORWARDED_FOR

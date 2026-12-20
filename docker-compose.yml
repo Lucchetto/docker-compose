@@ -21,6 +21,7 @@ services:
     volumes:
     - weblate-data:/app/data
     - weblate-cache:/app/cache
+    - ./customize:/app/data/python/customize:ro
     env_file:
     - ./environment
     restart: always
