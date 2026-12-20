@@ -10,10 +10,18 @@ class CustomizeConfig(AppConfig):
     def ready(self) -> None:
         from weblate.lang.models import Language
 
-        from .models import apply_android_plural_rules_for_language
+        from .models import (
+            apply_android_plural_rules,
+            apply_android_plural_rules_for_language,
+        )
 
         post_save.connect(
             apply_android_plural_rules_for_language,
             sender=Language,
             dispatch_uid="customize.android_plural_rules_post_save",
         )
+        try:
+            apply_android_plural_rules()
+        except Exception:
+            # Database may not be ready during migrations; post_migrate retries.
+            pass

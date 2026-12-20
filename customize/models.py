@@ -73,12 +73,20 @@ def _apply_rule(language) -> None:
 
 
 def apply_android_plural_rules() -> None:
-    """Ensure every configured language has its Android plural definition."""
-    from weblate.lang.models import Language
+    """Ensure configured languages and existing Android translations use the rules."""
+    from weblate.lang.models import Language, Plural
+    from weblate.trans.models import Translation
 
     for language in Language.objects.filter(code__in=ANDROID_PLURAL_RULES):
         try:
             _apply_rule(language)
+            plural = Plural.objects.filter(
+                language=language, source=Plural.SOURCE_ANDROID
+            ).first()
+            if plural is not None:
+                Translation.objects.filter(
+                    language=language, component__file_format="aresource"
+                ).exclude(plural=plural).update(plural=plural)
         except Exception:
             # Do not prevent startup/migrations if the database is not ready.
             continue
@@ -95,5 +103,5 @@ def apply_android_plural_rules_for_language(sender, instance, **kwargs) -> None:
 
 @receiver(post_migrate, dispatch_uid="customize.android_plural_rules_post_migrate")
 def _on_post_migrate(sender, **kwargs) -> None:
-    if getattr(sender, "name", None) == "weblate.lang":
+    if getattr(sender, "label", None) == "lang" or getattr(sender, "name", None) == "weblate.lang":
         apply_android_plural_rules()
